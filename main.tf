@@ -34,9 +34,10 @@ resource "yandex_compute_instance_group" "this" {
     service_account_id = var.service_account_id
 
     metadata = {
-      serial-port-enable = var.serial_port_enable ? 1 : null
-      ssh-keys           = local.ssh_keys
-      user-data          = var.user_data
+      serial-port-enable    = var.serial_port_enable ? 1 : null
+      install-unified-agent = var.install_unified_agent ? 1 : null
+      ssh-keys              = local.ssh_keys
+      user-data             = var.user_data
     }
 
     platform_id = var.platform_id
@@ -118,6 +119,7 @@ resource "yandex_compute_instance_group" "this" {
         initial_size           = var.scale.auto.initial_size
         measurement_duration   = var.scale.auto.measurement_duration
         cpu_utilization_target = var.scale.auto.cpu_utilization_target
+        auto_scale_type        = var.scale.auto.auto_scale_type
         min_zone_size          = var.scale.auto.min_zone_size
         max_size               = var.scale.auto.max_size
         warmup_duration        = var.scale.auto.warmup_duration
@@ -155,20 +157,20 @@ resource "yandex_compute_instance_group" "this" {
   dynamic "application_load_balancer" {
     for_each = var.enable_alb_integration ? [1] : []
     content {
-      target_group_name            = var.name
-      target_group_description     = ""
-      target_group_labels          = var.labels
-      max_opening_traffic_duration = 300
+      target_group_name            = var.target_group.name != null ? var.target_group.name : var.name
+      target_group_description     = var.target_group.description != null ? var.target_group.description : ""
+      target_group_labels          = var.target_group.labels != null ? var.target_group.labels : var.labels
+      max_opening_traffic_duration = var.max_opening_traffic_duration
     }
   }
 
   dynamic "load_balancer" {
     for_each = var.enable_nlb_integration ? [1] : []
     content {
-      target_group_name            = var.name
-      target_group_description     = ""
-      target_group_labels          = var.labels
-      max_opening_traffic_duration = 300
+      target_group_name            = var.target_group.name != null ? var.target_group.name : var.name
+      target_group_description     = var.target_group.description != null ? var.target_group.description : ""
+      target_group_labels          = var.target_group.labels != null ? var.target_group.labels : var.labels
+      max_opening_traffic_duration = var.max_opening_traffic_duration
     }
   }
 

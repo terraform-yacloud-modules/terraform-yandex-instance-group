@@ -77,6 +77,12 @@ variable "serial_port_enable" {
   default     = false
 }
 
+variable "install_unified_agent" {
+  description = "Install Yandex Cloud unified agent on instances"
+  type        = bool
+  default     = false
+}
+
 #
 # Instance group options
 #
@@ -102,6 +108,7 @@ variable "scale" {
       initial_size           = number
       measurement_duration   = number
       cpu_utilization_target = string
+      auto_scale_type        = optional(string, "ZONAL")
       min_zone_size          = number
       max_size               = number
       warmup_duration        = string
@@ -142,6 +149,22 @@ variable "enable_alb_integration" {
   description = "If true, Application load balancer integration will be created"
   type        = bool
   default     = false
+}
+
+variable "max_opening_traffic_duration" {
+  description = "Timeout for waiting for the VM to be checked by the load balancer"
+  type        = number
+  default     = 300
+}
+
+variable "target_group" {
+  description = "Target group parameters, defaults to the instance group name and labels"
+  type = object({
+    name        = optional(string)
+    description = optional(string)
+    labels      = optional(map(string))
+  })
+  default = {}
 }
 
 variable "max_checking_health_duration" {
