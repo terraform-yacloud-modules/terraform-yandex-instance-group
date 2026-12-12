@@ -27,7 +27,7 @@ module "network" {
     repo = "terraform-yacloud-modules/terraform-yandex-vpc"
   }
 
-  azs = ["ru-central1-a", "ru-central1-b", "ru-central1-d"]
+  azs = ["ru-central1-a", "ru-central1-d", "ru-central1-e"]
 
   private_subnets = [["10.4.0.0/24"], ["10.5.0.0/24"], ["10.6.0.0/24"]]
 
@@ -38,7 +38,7 @@ module "network" {
 module "yandex_compute_instance" {
   source = "../../"
 
-  zones = ["ru-central1-a", "ru-central1-b", "ru-central1-d"]
+  zones = ["ru-central1-a", "ru-central1-d", "ru-central1-e"]
 
   name = "example-autoscale-instance-group"
 
@@ -96,7 +96,7 @@ module "yandex_compute_instance" {
   service_account_id = module.iam_accounts.id
   ssh_user           = "ubuntu"
   generate_ssh_key   = false
-  ssh_pubkey         = "~/.ssh/id_rsa.pub"
+  ssh_pubkey         = "~/.ssh/id_ed25519.pub"
 
   user_data = <<-EOF
         #cloud-config
